@@ -1,0 +1,516 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Spelling &amp; Sentence Check</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap">
+<style>
+:root{
+  --bg:#f6f3ed; --panel:#ffffff; --panel2:#f0ebe1; --fg:#1f1d1a; --dim:#6a6357;
+  --edge:#e0d8c9; --edge2:#c6bca8;
+  --accent:#1f6b5e; --accent-soft:#e0eeea;
+  --accent2:#8a4a1e; --accent2-soft:#f8e9dd;
+  --ok:#1a6a42; --ok-soft:#dfefe5; --no:#a43023; --no-soft:#f9e2df;
+  --shadow:0 1px 2px rgba(31,29,26,.07), 0 10px 26px rgba(31,29,26,.07);
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){ :root:not([data-theme="light"]){
+  --bg:#141719; --panel:#1d2124; --panel2:#24292c; --fg:#eae8e2; --dim:#9fa39c;
+  --edge:#313738; --edge2:#48504e;
+  --accent:#63c0b3; --accent-soft:#1c3230;
+  --accent2:#e2a071; --accent2-soft:#33251a;
+  --ok:#6bbf8c; --ok-soft:#192d21; --no:#e48a7e; --no-soft:#321d1b;
+  --shadow:0 1px 2px rgba(0,0,0,.35), 0 10px 26px rgba(0,0,0,.3);
+  color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --bg:#141719; --panel:#1d2124; --panel2:#24292c; --fg:#eae8e2; --dim:#9fa39c;
+  --edge:#313738; --edge2:#48504e;
+  --accent:#63c0b3; --accent-soft:#1c3230;
+  --accent2:#e2a071; --accent2-soft:#33251a;
+  --ok:#6bbf8c; --ok-soft:#192d21; --no:#e48a7e; --no-soft:#321d1b;
+  --shadow:0 1px 2px rgba(0,0,0,.35), 0 10px 26px rgba(0,0,0,.3);
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;padding:0}
+body{background:var(--bg); color:var(--fg); font-size:16px; line-height:1.55;
+  font-family:"Be Vietnam Pro",system-ui,-apple-system,"Segoe UI",sans-serif; -webkit-text-size-adjust:100%}
+.wrap{max-width:880px; margin:0 auto; padding-block:24px; padding-left:16px; padding-right:16px}
+h1,h2,h3{font-family:Fraunces,Georgia,"Times New Roman",serif}
+h1{font-size:1.8rem; margin:0 0 4px; letter-spacing:-.015em; text-wrap:balance}
+.brand{font-size:.72rem; letter-spacing:.18em; text-transform:uppercase; color:var(--accent); font-weight:700; margin:0 0 6px}
+.lede{color:var(--dim); margin:0 0 18px; max-width:62ch}
+.rules{background:var(--panel); border:1px solid var(--edge); border-radius:14px; padding:16px 18px; margin-bottom:18px; box-shadow:var(--shadow)}
+.rules h3{margin:0 0 8px; font-size:1rem}
+.rules ol{margin:0; padding-left:20px; font-size:.93rem}
+.rules li{margin-bottom:5px}
+.rules b{color:var(--accent)}
+
+.namebox{background:var(--panel); border:1px solid var(--edge); border-radius:13px; padding:14px 16px; margin-bottom:16px; box-shadow:var(--shadow)}
+.namebox label{display:block; font-size:.8rem; font-weight:600; color:var(--dim); margin-bottom:6px}
+input[type=text]{width:100%; max-width:380px; padding:10px 13px; font:inherit; color:var(--fg);
+  background:var(--panel2); border:1.5px solid var(--edge2); border-radius:9px}
+input[type=text]:focus{outline:2px solid var(--accent); outline-offset:1px}
+
+.bar{display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:12px}
+.bar .t{font-family:Fraunces,serif; font-weight:700; font-size:1.06rem; margin-right:auto; min-width:0}
+.pill{font-size:.78rem; font-weight:700; padding:4px 11px; border-radius:999px; background:var(--accent-soft); color:var(--accent); white-space:nowrap}
+.pill.two{background:var(--accent2-soft); color:var(--accent2)}
+.pill.clock{background:var(--panel2); color:var(--dim); font-variant-numeric:tabular-nums}
+.track{height:7px; background:var(--edge); border-radius:999px; overflow:hidden; margin-bottom:18px}
+.track i{display:block; height:100%; background:var(--accent); width:0; border-radius:999px; transition:width .3s ease, background .3s ease}
+.track i.two{background:var(--accent2)}
+
+.pane{background:var(--panel); border:1px solid var(--edge); border-radius:15px; padding:20px; box-shadow:var(--shadow); min-width:0}
+.pane + .pane{margin-top:14px}
+.tag{font-size:.71rem; letter-spacing:.14em; text-transform:uppercase; color:var(--dim); font-weight:700; margin:0 0 10px}
+.tag .step{color:var(--accent)}
+.tag .step.two{color:var(--accent2)}
+.mean{font-size:1.3rem; font-weight:600; margin:0; line-height:1.45}
+.meanvi{margin:5px 0 0; color:var(--dim); font-size:1.02rem; font-style:italic}
+.cue{display:inline-block; font-weight:700; color:var(--accent); background:var(--accent-soft); border-radius:7px; padding:1px 9px; margin:0 2px}
+.metarow{margin:14px 0 0; font-size:.87rem; color:var(--dim)}
+.lead{font-family:Fraunces,serif; font-size:1.45rem; font-weight:700; color:var(--accent); letter-spacing:.05em}
+
+.typerow{display:flex; gap:10px; margin-top:15px; flex-wrap:wrap}
+.typerow input{flex:1 1 220px; min-width:0; padding:12px 14px; font:inherit; font-size:1.12rem;
+  color:var(--fg); background:var(--panel2); border:1.5px solid var(--edge2); border-radius:10px}
+.typerow input:focus{outline:2px solid var(--accent); outline-offset:1px}
+.typerow input.good{border-color:var(--ok); background:var(--ok-soft)}
+.typerow input.bad{border-color:var(--no); background:var(--no-soft)}
+
+/* ---- sắp xếp câu ---- */
+.slot{min-height:64px; display:flex; flex-wrap:wrap; gap:8px; align-content:flex-start;
+  background:var(--panel2); border:1.5px dashed var(--edge2); border-radius:12px; padding:12px; margin-top:4px}
+.slot.empty::before{content:'Bấm các từ bên dưới để xếp thành câu…'; color:var(--dim); font-size:.92rem}
+.slot.good{border-style:solid; border-color:var(--ok); background:var(--ok-soft)}
+.slot.bad{border-style:solid; border-color:var(--no); background:var(--no-soft)}
+.pool{display:flex; flex-wrap:wrap; gap:8px; margin-top:12px}
+.tile{font:inherit; font-size:1.02rem; padding:8px 13px; border-radius:9px; cursor:pointer;
+  background:var(--panel); color:var(--fg); border:1.5px solid var(--edge2); transition:transform .1s ease, border-color .12s ease}
+.tile:hover:not(:disabled){border-color:var(--accent2); transform:translateY(-1px)}
+.tile:disabled{cursor:default}
+.tile.used{visibility:hidden}
+.tile.pick{background:var(--accent2-soft); border-color:var(--accent2); color:var(--accent2); font-weight:600}
+.tile.locked{opacity:.85}
+.sentvi{font-size:1.14rem; font-weight:600; margin:0}
+.senthint{margin:6px 0 14px; color:var(--dim); font-size:.9rem}
+
+.fb{margin-top:14px; padding:13px 15px; border-radius:11px; font-size:.94rem; border:1.5px solid}
+.fb.y{background:var(--ok-soft); border-color:var(--ok)}
+.fb.n{background:var(--no-soft); border-color:var(--no)}
+.fb .h{font-weight:700; display:block; margin-bottom:3px}
+.fb b{color:var(--accent)}
+.fb .ex{display:block; margin-top:7px; padding-top:7px; border-top:1px dashed var(--edge2); font-size:.93rem}
+
+.row{display:flex; gap:10px; margin-top:16px; flex-wrap:wrap; align-items:center}
+button.go{font:inherit; font-weight:700; padding:11px 22px; border-radius:10px; cursor:pointer;
+  background:var(--accent); color:var(--bg); border:1.5px solid var(--accent)}
+button.go:hover:not(:disabled){filter:brightness(1.07)}
+button.go:disabled{opacity:.45; cursor:default}
+button.go.alt{background:var(--accent2); border-color:var(--accent2)}
+button.ghost{font:inherit; font-weight:600; padding:11px 18px; border-radius:10px; cursor:pointer;
+  background:transparent; color:var(--fg); border:1.5px solid var(--edge2)}
+button.ghost:hover{border-color:var(--accent); color:var(--accent)}
+
+.shot{margin-top:16px; padding:15px 17px; border-radius:13px; border:2px dashed var(--accent);
+  background:var(--accent-soft); font-weight:600}
+.shot .h{font-family:Fraunces,serif; font-size:1.05rem; display:block; margin-bottom:3px; color:var(--accent)}
+.score{font-family:Fraunces,serif; font-size:3.4rem; font-weight:700; line-height:1; color:var(--accent); margin:0}
+.scsub{color:var(--dim); margin:6px 0 0}
+.stats{display:grid; gap:10px; grid-template-columns:repeat(auto-fit,minmax(125px,1fr)); margin-top:16px}
+.st{background:var(--panel2); border:1px solid var(--edge); border-radius:11px; padding:11px 13px}
+.st .n{font-family:Fraunces,serif; font-size:1.5rem; font-weight:700; line-height:1.1}
+.st .l{font-size:.78rem; color:var(--dim)}
+.rev{margin-top:18px; display:grid; gap:11px}
+.rv{background:var(--panel2); border:1px solid var(--edge); border-left:3px solid var(--no); border-radius:10px; padding:12px 14px; font-size:.91rem}
+.rv .n{font-family:Fraunces,serif; font-weight:700; color:var(--dim); font-size:.79rem}
+.rv .right{color:var(--ok); font-weight:700; font-size:1.02rem}
+.rv .mine{color:var(--no)}
+.foot{margin-top:26px; padding-top:13px; border-top:1px solid var(--edge); color:var(--dim); font-size:.8rem}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<section id="menu">
+  <p class="brand">VUIVUI English Class</p>
+  <h1>Spelling &amp; Sentence Check</h1>
+  <p class="lede">16 từ của bài học. Mỗi từ có hai phần: viết đúng chính tả, rồi sắp xếp một câu ví dụ. Thứ tự các từ được trộn ngẫu nhiên, mỗi lần làm lại sẽ ra một thứ tự khác.</p>
+
+  <div class="rules">
+    <h3>Luật chơi</h3>
+    <ol>
+      <li><b>Phần 1 — Chính tả.</b> Màn hình cho nghĩa của từ và chữ cái đầu tiên. Em gõ lại <b>TOÀN BỘ</b> từ.</li>
+      <li><b>Phần 2 — Sắp xếp câu.</b> Màn hình cho nghĩa tiếng Việt của một câu ví dụ. Em bấm các hộp chữ theo đúng thứ tự; bấm lại vào hộp đã chọn để trả nó về chỗ cũ.</li>
+      <li>Mỗi phần em chỉ có <b>MỘT lần</b> trả lời. Sai thì đi tiếp luôn, không được làm lại.</li>
+      <li>Tổng điểm: <b>32</b> (16 từ chính tả + 16 câu sắp xếp).</li>
+    </ol>
+  </div>
+
+  <div class="namebox">
+    <label for="nm">Tên của em (để chụp màn hình gửi cô)</label>
+    <input type="text" id="nm" placeholder="Ví dụ: Nguyễn Minh Anh" autocomplete="off">
+  </div>
+
+  <div class="row"><button class="go" id="begin">Bắt đầu làm bài</button></div>
+  <p class="foot">Màn hình cuối có bảng thống kê — em chụp lại và gửi cho cô giáo.</p>
+</section>
+
+<section id="quiz" hidden>
+  <div class="bar">
+    <span class="t" id="qt">Spelling &amp; Sentence Check</span>
+    <span class="pill" id="qp"></span>
+    <span class="pill two" id="qs"></span>
+    <span class="pill clock" id="qc">00:00</span>
+  </div>
+  <div class="track"><i id="qbar"></i></div>
+  <div class="pane" id="qpane"></div>
+  <div class="pane">
+    <p class="tag" id="atag"></p>
+    <div id="answer"></div>
+    <div id="fb"></div>
+    <div class="row">
+      <button class="go" id="next" hidden></button>
+      <button class="ghost" id="quit">Thoát</button>
+    </div>
+  </div>
+</section>
+
+<section id="done" hidden>
+  <p class="brand" id="dnm"></p>
+  <h1>Kết quả</h1>
+  <div class="pane" style="margin-top:14px">
+    <p class="score" id="dsc"></p>
+    <p class="scsub" id="dmsg"></p>
+    <div class="stats" id="dstats"></div>
+    <div class="shot"><span class="h">Em hãy chụp lại màn hình này và gửi cho cô giáo.</span>
+      Nhớ chụp đủ phần tên, điểm số và thời gian hoàn thành ở trên.</div>
+  </div>
+  <div class="rev" id="drev"></div>
+  <div class="row">
+    <button class="go" id="again">Làm lại (trộn thứ tự mới)</button>
+    <button class="ghost" id="home">Về trang đầu</button>
+  </div>
+</section>
+
+</div>
+
+<script>
+/* ===== 16 từ: 8 từ gạch chân (Vocabulary Skill) + 8 từ in đậm (Unit word list) =====
+   s  = câu ví dụ dùng cho phần sắp xếp (không có dấu chấm cuối)
+   sv = nghĩa tiếng Việt của câu ví dụ                                            */
+const WORDS = [
+ {a:'addicted to', p:'adj phrase', en:'can’t stop wanting something',
+  vi:'nghiện, không thể ngừng thèm muốn',
+  e:'Viết <b>addicted</b> có hai chữ <i>d</i>. Luôn đi với giới từ <b>to</b>: <i>be addicted to something</i>.',
+  s:'I am addicted to coffee and I drink it every morning',
+  sv:'Tôi nghiện cà phê và tôi uống nó mỗi sáng.'},
+
+ {a:'stay up', p:'verb phrase', en:'do not go to bed',
+  vi:'thức khuya, chưa đi ngủ',
+  e:'<b>stay up</b> là hai từ rời. Đừng nhầm với <i>wake up</i> (thức dậy).',
+  s:'I usually stay up until midnight on Saturday nights',
+  sv:'Tôi thường thức đến nửa đêm vào các tối thứ Bảy.'},
+
+ {a:'stress', p:'noun', en:'worry',
+  vi:'sự căng thẳng',
+  e:'<b>stress</b> có hai chữ <i>s</i> ở cuối. Tính từ là <i>stressful</i> và <i>stressed</i>.',
+  s:'I have two tests this week so I feel a lot of stress',
+  sv:'Tuần này tôi có hai bài kiểm tra nên tôi thấy rất căng thẳng.'},
+
+ {a:'break', p:'verb', en:'to stop a habit',
+  vi:'bỏ (một thói quen)',
+  e:'<b>break a habit</b> = bỏ thói quen. Chú ý <i>ea</i>, không phải “brake”.',
+  s:'I want to break my habit of drinking sodas',
+  sv:'Tôi muốn bỏ thói quen uống nước ngọt.'},
+
+ {a:'instead of', p:'preposition', en:'in place of',
+  vi:'thay vì, thay cho',
+  e:'<b>instead of</b> viết rời hai từ; <i>instead</i> có <i>ea</i> ở giữa.',
+  s:'She drinks water instead of juice because water is healthier',
+  sv:'Cô ấy uống nước lọc thay vì nước ép vì nước lọc tốt cho sức khoẻ hơn.'},
+
+ {a:'lose weight', p:'verb phrase', en:'become thinner',
+  vi:'giảm cân',
+  e:'<b>lose</b> chỉ một chữ <i>o</i> (khác <i>loose</i>). <b>weight</b> theo quy tắc <i>ei</i> sau <i>w</i>.',
+  s:'My friend is overweight and he needs to lose weight',
+  sv:'Bạn tôi bị thừa cân và cậu ấy cần giảm cân.'},
+
+ {a:'unfortunately', p:'adverb', en:'sadly',
+  vi:'không may là, tiếc là',
+  e:'<b>unfortunately</b> = <i>un</i> + <i>fortunate</i> + <i>ly</i>. Nhớ chữ <i>e</i> trước <i>ly</i>.',
+  s:'I want to give you some money but unfortunately I have none',
+  sv:'Tôi muốn cho bạn ít tiền nhưng tiếc là tôi không có đồng nào.'},
+
+ {a:'turn off', p:'verb phrase', en:'stop the electricity to something',
+  vi:'tắt (đèn, máy)',
+  e:'<b>turn off</b> hai từ rời, <i>off</i> có hai chữ <i>f</i>. Trái nghĩa là <i>turn on</i>.',
+  s:'I always turn off all the lights before I go out',
+  sv:'Tôi luôn tắt hết đèn trước khi ra ngoài.'},
+
+ {a:'become', p:'verb', en:'to begin to be something',
+  vi:'trở nên, trở thành',
+  e:'<b>become</b> = <i>be</i> + <i>come</i>. Quá khứ là <i>became</i>.',
+  s:'If you exercise every day you will become much stronger',
+  sv:'Nếu bạn tập thể dục mỗi ngày, bạn sẽ trở nên khoẻ hơn nhiều.'},
+
+ {a:'behavior', p:'noun', en:'the way you are; the way you do and say things',
+  vi:'hành vi, cách cư xử',
+  alt:['behaviour'],
+  e:'<b>behavior</b> là chính tả Mỹ (sách dùng cách này); chính tả Anh là <i>behaviour</i> có thêm <i>u</i>.',
+  s:'The teacher talked about our behavior in class this morning',
+  sv:'Sáng nay cô giáo đã nói về cách cư xử của chúng tôi trong lớp.'},
+
+ {a:'expert', p:'noun', en:'a person who knows a lot about something',
+  vi:'chuyên gia',
+  e:'<b>expert</b> — e-x-p-e-r-t, không có <i>c</i>.',
+  s:'My guest today is an expert on healthy food',
+  sv:'Khách mời hôm nay của tôi là một chuyên gia về thực phẩm lành mạnh.'},
+
+ {a:'give up', p:'verb phrase', en:'to stop doing something',
+  vi:'từ bỏ, bỏ cuộc',
+  e:'<b>give up</b> hai từ rời. Sau <i>give up</i> dùng V-ing: <i>give up smoking</i>.',
+  s:'My uncle decided to give up smoking two years ago',
+  sv:'Chú tôi đã quyết định bỏ thuốc lá cách đây hai năm.'},
+
+ {a:'goal', p:'noun', en:'something that you want to do very much',
+  vi:'mục tiêu',
+  e:'<b>goal</b> — g-o-a-l, có <i>a</i> trước <i>l</i>.',
+  s:'My goal this year is to speak English every day',
+  sv:'Mục tiêu của tôi năm nay là nói tiếng Anh mỗi ngày.'},
+
+ {a:'maybe', p:'adverb', en:'possibly',
+  vi:'có lẽ',
+  e:'<b>maybe</b> viết LIỀN một từ khi nghĩa là “có lẽ”. Viết rời <i>may be</i> là động từ: <i>It may be true</i>.',
+  s:'Maybe you can try to exercise three times a week',
+  sv:'Có lẽ bạn có thể thử tập thể dục ba lần một tuần.'},
+
+ {a:'pay attention', p:'verb phrase', en:'to look, listen, or think about carefully',
+  vi:'chú ý, tập trung',
+  e:'<b>attention</b> có hai chữ <i>t</i> ở giữa. Đi với giới từ <b>to</b>: <i>pay attention to something</i>.',
+  s:'You should pay attention to the teacher in every lesson',
+  sv:'Em nên chú ý nghe cô giáo trong mỗi buổi học.'},
+
+ {a:'plan', p:'noun', en:'something you have decided to do and how you are going to do it',
+  vi:'kế hoạch',
+  e:'<b>plan</b> — p-l-a-n. Động từ thêm đuôi gấp đôi <i>n</i>: <i>planning</i>, <i>planned</i>.',
+  s:'She made a plan to study for two hours every evening',
+  sv:'Cô ấy đã lập một kế hoạch để học hai tiếng mỗi tối.'},
+];
+
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const shuffle = a => { const x=a.slice(); for(let i=x.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[x[i],x[j]]=[x[j],x[i]];} return x; };
+const mmss = s => String(Math.floor(s/60)).padStart(2,'0') + ':' + String(s%60).padStart(2,'0');
+const norm = s => String(s).toLowerCase().replace(/[‘’ʼ]/g,"'").replace(/\s+/g,' ').trim();
+
+/* xáo cho tới khi khác thứ tự gốc (nếu có thể) */
+function shuffleHard(arr){
+  if(arr.length < 2) return arr.slice();
+  const same = a => a.every((v,k)=>v===arr[k]);
+  let out = shuffle(arr), guard = 0;
+  while(same(out) && guard++ < 20) out = shuffle(arr);
+  return out;
+}
+
+let items=[], i=0, stage='spell', done=false, name='';
+let spellOK=0, sentOK=0, log=[];
+let tid=null, secs=0;
+let pool=[], picked=[];
+
+try{ const v=localStorage.getItem('vv_spell16_name'); if(v) $('nm').value=v; }catch(e){}
+
+function startClock(){ stopClock(); secs=0; $('qc').textContent='00:00';
+  tid=setInterval(()=>{ secs++; $('qc').textContent=mmss(secs); },1000); }
+function stopClock(){ if(tid){ clearInterval(tid); tid=null; } }
+
+function start(){
+  name=$('nm').value.trim();
+  try{ localStorage.setItem('vv_spell16_name', name); }catch(e){}
+  items = shuffleHard(WORDS).map((w,ix)=>({...w, ix}));
+  i=0; stage='spell'; spellOK=0; sentOK=0; log=[];
+  $('menu').hidden=true; $('done').hidden=true; $('quiz').hidden=false;
+  startClock(); render(); window.scrollTo(0,0);
+}
+
+function progress(){
+  const stepsDone = i*2 + (stage==='order' ? 1 : 0);
+  $('qbar').style.width = (stepsDone/(items.length*2)*100) + '%';
+  $('qbar').className = stage==='order' ? 'two' : '';
+  $('qp').textContent = 'Từ ' + (i+1) + ' / ' + items.length;
+  $('qs').textContent = 'Điểm: ' + (spellOK+sentOK) + ' / ' + (items.length*2);
+}
+
+/* ---------------- PHẦN 1: chính tả ---------------- */
+function renderSpell(){
+  const it=items[i];
+  done=false;
+  progress();
+  $('fb').innerHTML=''; $('next').hidden=true;
+  const letters = it.a.replace(/[^a-z]/gi,'').length;
+  $('qpane').innerHTML =
+    '<p class="tag"><span class="step">Phần 1 · Chính tả</span> · từ thứ '+(i+1)+'</p>'
+    + '<p class="mean">'+esc(it.en)+'</p>'
+    + '<p class="meanvi">'+esc(it.vi)+'</p>'
+    + '<p class="metarow">Số chữ cái: <span class="cue">'+letters+'</span>'
+    + '  ·  Chữ cái đầu: <span class="lead">'+esc(it.a[0])+'</span></p>';
+  $('atag').innerHTML = 'Gõ lại toàn bộ từ — chỉ một lần trả lời';
+  $('answer').innerHTML = '<div class="typerow">'
+    + '<input type="text" id="tin" placeholder="gõ cả từ ở đây…" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">'
+    + '<button class="go" id="chk">Kiểm tra</button></div>';
+  $('chk').addEventListener('click', checkSpell);
+  $('tin').addEventListener('keydown', e=>{ if(e.key==='Enter'){ e.preventDefault(); checkSpell(); } });
+  setTimeout(()=>{ const el=$('tin'); if(el) el.focus(); }, 60);
+}
+
+function checkSpell(){
+  if(done) return;
+  const it=items[i], el=$('tin');
+  const typed=el.value.trim();
+  if(!typed){ el.focus(); return; }
+  done=true;
+  const list=[it.a, ...(it.alt||[])];
+  const ok = list.some(x => norm(x)===norm(typed));
+  el.disabled=true; $('chk').disabled=true;
+  el.classList.add(ok ? 'good' : 'bad');
+  if(ok){ spellOK++; el.value = it.a; }
+  log.push({kind:'spell', word:it.a, ok, mine:typed, e:it.e});
+  progress();
+  $('fb').innerHTML = '<div class="fb '+(ok?'y':'n')+'"><span class="h">'
+    + (ok ? 'Chính xác!' : 'Chưa đúng.') + '</span>'
+    + 'Đáp án: <b>'+esc(it.a)+'</b>' + (ok ? '' : '<br>Em viết: <i>'+esc(typed)+'</i>')
+    + '<br>'+it.e+'</div>';
+  $('next').hidden=false;
+  $('next').className='go alt';
+  $('next').textContent='Sang phần sắp xếp câu';
+  $('next').focus();
+}
+
+/* ---------------- PHẦN 2: sắp xếp câu ---------------- */
+function renderOrder(){
+  const it=items[i];
+  done=false;
+  progress();
+  $('fb').innerHTML=''; $('next').hidden=true;
+  const words = it.s.split(' ');
+  pool = shuffleHard(words.map((w,k)=>({w, id:k}))).map((t,slot)=>({...t, slot, taken:false}));
+  picked = [];
+  $('qpane').innerHTML =
+    '<p class="tag"><span class="step two">Phần 2 · Sắp xếp câu</span> · từ thứ '+(i+1)+': <b>'+esc(it.a)+'</b></p>'
+    + '<p class="sentvi">'+esc(it.sv)+'</p>'
+    + '<p class="senthint">Xếp các từ bên dưới thành câu tiếng Anh đúng nghĩa với câu trên. '
+    + 'Bấm một hộp để thêm vào câu, bấm lại hộp đó trong câu để trả về chỗ cũ.</p>';
+  $('atag').innerHTML = 'Câu của em — chỉ một lần trả lời';
+  $('answer').innerHTML = '<div class="slot empty" id="slot"></div><div class="pool" id="pool"></div>'
+    + '<div class="row"><button class="go alt" id="chk2" disabled>Kiểm tra câu</button>'
+    + '<button class="ghost" id="clr">Xoá hết</button></div>';
+  paint();
+  $('pool').addEventListener('click', e=>{
+    const b=e.target.closest('.tile'); if(!b||done) return;
+    const slot=+b.dataset.slot, t=pool[slot];
+    if(t.taken) return;
+    t.taken=true; picked.push(slot); paint();
+  });
+  $('slot').addEventListener('click', e=>{
+    const b=e.target.closest('.tile'); if(!b||done) return;
+    const slot=+b.dataset.slot;
+    pool[slot].taken=false;
+    picked = picked.filter(s=>s!==slot);
+    paint();
+  });
+  $('clr').addEventListener('click', ()=>{ if(done) return; pool.forEach(t=>t.taken=false); picked=[]; paint(); });
+  $('chk2').addEventListener('click', checkOrder);
+}
+
+function paint(){
+  const s=$('slot'), p=$('pool');
+  s.className = 'slot' + (picked.length ? '' : ' empty');
+  s.innerHTML = picked.map(slot =>
+    '<button class="tile pick" data-slot="'+slot+'">'+esc(pool[slot].w)+'</button>').join('');
+  p.innerHTML = pool.map(t =>
+    '<button class="tile'+(t.taken?' used':'')+'" data-slot="'+t.slot+'"'+(t.taken?' tabindex="-1"':'')+'>'
+    + esc(t.w)+'</button>').join('');
+  $('chk2').disabled = picked.length !== pool.length;
+}
+
+function checkOrder(){
+  if(done) return;
+  done=true;
+  const it=items[i];
+  const mine = picked.map(s=>pool[s].w).join(' ');
+  const ok = norm(mine)===norm(it.s);
+  if(ok) sentOK++;
+  log.push({kind:'order', word:it.a, ok, mine, right:it.s, sv:it.sv});
+  progress();
+  $('slot').classList.add(ok ? 'good' : 'bad');
+  document.querySelectorAll('#slot .tile, #pool .tile').forEach(b=>{ b.disabled=true; b.classList.add('locked'); });
+  $('chk2').disabled=true; $('clr').disabled=true;
+  $('fb').innerHTML = '<div class="fb '+(ok?'y':'n')+'"><span class="h">'
+    + (ok ? 'Chính xác!' : 'Chưa đúng.') + '</span>'
+    + (ok ? '' : 'Em xếp: <i>'+esc(mine)+'</i><br>')
+    + 'Câu đúng: <b>'+esc(it.s)+'.</b>'
+    + '<span class="ex">'+esc(it.sv)+'</span></div>';
+  $('next').hidden=false;
+  $('next').className='go';
+  $('next').textContent = (i===items.length-1) ? 'Xem kết quả' : 'Từ tiếp theo';
+  $('next').focus();
+}
+
+/* ---------------- điều hướng ---------------- */
+function render(){ if(stage==='spell') renderSpell(); else renderOrder(); }
+
+$('next').addEventListener('click', ()=>{
+  if(!done) return;
+  if(stage==='spell'){ stage='order'; render(); }
+  else { stage='spell'; i++; if(i<items.length) render(); else finish(); }
+  window.scrollTo(0,0);
+});
+
+function finish(){
+  stopClock();
+  $('quiz').hidden=true; $('done').hidden=false;
+  const n=items.length, total=n*2, got=spellOK+sentOK;
+  $('dnm').textContent = name || 'VUIVUI English Class';
+  $('dsc').textContent = got+' / '+total;
+  const pc=got/total;
+  $('dmsg').textContent = pc===1 ? 'Hoàn hảo — em đúng cả chính tả lẫn câu!'
+    : pc>=.8 ? 'Rất tốt. Chỉ còn vài chỗ cần nhớ kỹ hơn.'
+    : pc>=.5 ? 'Khá ổn. Em đọc lại danh sách bên dưới rồi làm lại.'
+    : 'Em nên chép lại 16 từ và câu ví dụ vài lần rồi quay lại làm bài nhé.';
+  $('dstats').innerHTML =
+    '<div class="st"><div class="n">'+spellOK+' / '+n+'</div><div class="l">chính tả đúng</div></div>'
+   +'<div class="st"><div class="n">'+sentOK+' / '+n+'</div><div class="l">câu xếp đúng</div></div>'
+   +'<div class="st"><div class="n">'+(total-got)+'</div><div class="l">câu sai</div></div>'
+   +'<div class="st"><div class="n">'+mmss(secs)+'</div><div class="l">thời gian hoàn thành</div></div>'
+   +'<div class="st"><div class="n">'+Math.round(secs/total)+'s</div><div class="l">trung bình mỗi câu</div></div>';
+  const bad = log.filter(l=>!l.ok);
+  $('drev').innerHTML = bad.length
+    ? '<p class="tag">Những phần làm sai ('+bad.length+')</p>' + bad.map(l=>
+        l.kind==='spell'
+        ? '<div class="rv"><div class="n">Chính tả · '+esc(l.word)+'</div>'
+          + '<div class="mine">Em viết: '+esc(l.mine)+'</div>'
+          + '<div class="right">Đúng: '+esc(l.word)+'</div>'
+          + '<div style="margin-top:5px;color:var(--dim)">'+l.e+'</div></div>'
+        : '<div class="rv"><div class="n">Sắp xếp câu · '+esc(l.word)+'</div>'
+          + '<div class="mine">Em xếp: '+esc(l.mine)+'</div>'
+          + '<div class="right">Đúng: '+esc(l.right)+'.</div>'
+          + '<div style="margin-top:5px;color:var(--dim)">'+esc(l.sv)+'</div></div>'
+      ).join('')
+    : '';
+  window.scrollTo(0,0);
+}
+
+$('begin').addEventListener('click', start);
+$('again').addEventListener('click', ()=>{ $('done').hidden=true; start(); });
+$('home').addEventListener('click', ()=>{ $('done').hidden=true; $('menu').hidden=false; window.scrollTo(0,0); });
+$('quit').addEventListener('click', ()=>{ stopClock(); $('quiz').hidden=true; $('menu').hidden=false; window.scrollTo(0,0); });
+</script>
+</body>
+</html>
